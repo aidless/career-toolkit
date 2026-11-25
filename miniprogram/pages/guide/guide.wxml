@@ -1,0 +1,28 @@
+<view class="card">
+  <view class="h2">怎么用</view>
+  <view class="tiny">四个工具都是“输入文本 → 本地规则 → 输出建议”。不需要注册，也没有账号体系。</view>
+</view>
+
+<view class="card">
+  <view class="h2">JD 关键词提取</view>
+  <view class="tiny">把岗位描述整段粘进去，点“提取关键词”。它按词频挑词：英文分词去停用词，中文先查内置术语表，未命中的重复二字词也计入。结果是修改简历时优先对照哪些技术词。</view>
+</view>
+
+<view class="card">
+  <view class="h2">简历诊断</view>
+  <view class="tiny">粘贴简历纯文本，点“开始诊断”。5 项规则：联系方式、量化成果、动词开头、篇幅合理、STAR 要素；每通过 1 项 ×20 分。它只看文本表面特征，不评价内容优劣，也不做语义判断。</view>
+</view>
+
+<view class="card">
+  <view class="h2">STAR 话术</view>
+  <view class="tiny">分别填写情境、任务、行动、结果四段，点“组装话术”，把四段拼成一段可直接改的叙述。模板拼接，不生成新内容。</view>
+</view>
+
+<view class="card">
+  <view class="h2">模拟面试题</view>
+  <view class="tiny">选方向（后端 / 算法 / 产品 / 数据），点“随机抽 5 题”，从本地固定题库随机抽题。题库内容固定，不联网。</view>
+</view>
+
+<view class="card">
+  <view class="note">工具输出是参考清单，不是面试结论。是否采用、如何改写，由你自己判断。</view>
+</view>

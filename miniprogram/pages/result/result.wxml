@@ -1,0 +1,13 @@
+<block wx:if="{{result}}">
+  <view class="card">
+    <view class="h2">可复制结果</view>
+    <view class="result-text">{{plain}}</view>
+    <button class="btn" style="margin-top:12px;" bindtap="copy">复制全部</button>
+  </view>
+</block>
+<block wx:else>
+  <view class="card">
+    <view class="tiny">还没有结果。请先在工具页运行一个工具，再回到这里查看。</view>
+    <button class="btn ghost" style="margin-top:12px;" bindtap="goTools">返回工具列表</button>
+  </view>
+</block>

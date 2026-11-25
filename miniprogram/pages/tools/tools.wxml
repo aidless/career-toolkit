@@ -1,0 +1,17 @@
+<view class="card">
+  <view class="h2">AI 求职工具箱</view>
+  <view class="tiny">四个小工具，本地规则实现，打开即用。工具结果仅供修改材料时参考。</view>
+</view>
+
+<view wx:for="{{tools}}" wx:key="id" class="card tool" bindtap="openTool" data-id="{{item.id}}">
+  <view class="row">
+    <view class="tag">{{item.tag}}</view>
+    <view class="h2 title">{{item.name}}</view>
+    <view class="arrow">›</view>
+  </view>
+  <view class="tiny">{{item.desc}}</view>
+</view>
+
+<view class="card">
+  <view class="note">全部为规则与模板，不是智能问答；输入文本默认只在本地处理。点“指南”看每个工具怎么用。</view>
+</view>

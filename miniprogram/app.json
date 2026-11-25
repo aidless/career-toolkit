@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "pages/tools/tools",
+    "pages/tool/tool",
+    "pages/guide/guide",
+    "pages/me/me",
+    "pages/result/result"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#2f6f9e",
+    "navigationBarTitleText": "AI 求职工具箱",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#9aa5a0",
+    "selectedColor": "#2f6f9e",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/tools/tools", "text": "工具" },
+      { "pagePath": "pages/guide/guide", "text": "指南" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e12">
+<title>公开数据看板 · AI 求职工具箱</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+.dash h2{margin:20px 0 8px;font-size:16px;color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.kpi{background:#0d1218;border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .n{font-size:26px;color:var(--amber);font-variant-numeric:tabular-nums}
+.kpi .t{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
+.bar{display:inline-block;height:9px;background:var(--amber);border-radius:5px;vertical-align:middle}
+.error{color:var(--warn);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top"><h1><span class="mark">◆</span> 公开数据看板</h1><a class="pill" href="./">返回工具箱</a></div>
+    <p class="tagline">只展示匿名聚合元数据。输入文本不进入后端，看板也不显示来源 IP。</p>
+  </header>
+  <main class="panel active dash" id="dash">
+    <p class="hint" id="updated">正在读取 /career/api/stats…</p>
+    <p class="error" id="error" hidden></p>
+    <div class="kpis">
+      <div class="kpi"><div class="n" id="sessions">—</div><div class="t">匿名会话数</div></div>
+      <div class="kpi"><div class="n" id="last">—</div><div class="t">最近事件时间</div></div>
+      <div class="kpi"><div class="n" id="total7">—</div><div class="t">近 7 日事件合计</div></div>
+    </div>
+    <h2>工具调用</h2>
+    <table><thead><tr><th>工具</th><th>调用</th><th>成功</th><th>成功率</th></tr></thead><tbody id="tools"></tbody></table>
+    <h2>近 7 日元数据事件</h2>
+    <table><thead><tr><th>日期</th><th>页面</th><th>调用</th><th>反馈</th></tr></thead><tbody id="daily"></tbody></table>
+    <p class="meta">口径提示。会话数来自匿名会话标识，不等于真实用户数。数据只包含工具名、成败、耗时分档与时间戳，不含输入文本。看板只显示服务端已落盘的事件。</p>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  }); }
+  function cell(n) { return '<td>' + esc(n) + '</td>'; }
+  function draw(d) {
+    var total = d.daily.reduce(function (a, x) { return a + x.page_view + x.tool_use + x.feedback; }, 0);
+    $('sessions').textContent = d.total_sessions;
+    $('last').textContent = d.last_event_ts ? d.last_event_ts.replace('T', ' ').replace('.000Z', ' UTC') : '暂无';
+    $('total7').textContent = total;
+    $('updated').textContent = '更新时间 ' + d.generated_at;
+    $('tools').innerHTML = d.tools.length ? d.tools.map(function (t) {
+      return '<tr>' + cell(t.tool) + cell(t.uses) + cell(t.ok) +
+        '<td>' + (t.success_rate * 100).toFixed(0) + '% <span class="bar" style="width:' +
+        Math.round(t.success_rate * 60) + 'px"></span></td></tr>';
+    }).join('') : '<tr><td colspan="4">暂无工具事件</td></tr>';
+    $('daily').innerHTML = d.daily.map(function (x) {
+      return '<tr>' + cell(x.date) + cell(x.page_view) + cell(x.tool_use) + cell(x.feedback) + '</tr>';
+    }).join('');
+  }
+  function load() {
+    fetch('api/stats', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { draw(d); $('error').hidden = true; })
+      .catch(function (e) { $('error').hidden = false; $('error').textContent = '读取失败 ' + e.message; });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

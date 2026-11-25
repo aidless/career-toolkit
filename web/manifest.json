@@ -1,0 +1,19 @@
+{
+  "name": "AI 求职工具箱 · 本地规则版",
+  "short_name": "求职工具箱",
+  "description": "五个纯本地规则工具：JD 关键词提取、简历诊断、STAR 话术组装、模拟面试题、Offer 对比。不调用 LLM。",
+  "lang": "zh-CN",
+  "start_url": "/career/",
+  "scope": "/career/",
+  "display": "standalone",
+  "background_color": "#0b0e12",
+  "theme_color": "#0b0e12",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%230b0e12'/%3E%3Ctext x='96' y='134' font-size='110' text-anchor='middle' fill='%23ffd166'%3E%E2%97%86%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

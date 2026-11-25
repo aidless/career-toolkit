@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e12">
+  <meta name="description" content="五个纯本地规则工具：JD 关键词提取、简历诊断、STAR 话术组装、模拟面试题、Offer 对比。不调用 LLM。">
+  <title>AI 求职工具箱 · 本地规则版</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <h1><span class="mark">◆</span> AI 求职工具箱</h1>
+        <span class="pill">纯本地规则 · 无 LLM / 无 API</span>
+      </div>
+      <p class="tagline">五个工具，全部在浏览器里用固定规则完成。文本不上传，不调用任何 AI 服务。<a href="./stats.html">公开数据看板</a></p>
+    </header>
+
+    <nav class="tabs" aria-label="工具切换">
+      <button type="button" class="tab active" data-tab="jd">JD 关键词</button>
+      <button type="button" class="tab" data-tab="resume">简历诊断</button>
+      <button type="button" class="tab" data-tab="star">STAR 话术</button>
+      <button type="button" class="tab" data-tab="quiz">模拟面试题</button>
+      <button type="button" class="tab" data-tab="offer">Offer 对比</button>
+    </nav>
+
+    <main>
+      <section class="panel active" id="panel-jd" data-panel="jd">
+        <div class="panel-head">
+          <h2>JD 关键词提取</h2>
+          <p class="boundary">规则提取，非 LLM：停用词表 + 词频统计，中文按内置词表近似切分，不做语义理解。</p>
+        </div>
+        <label class="label" for="jd-input">粘贴岗位描述（JD）</label>
+        <textarea id="jd-input" rows="9" placeholder="例如：熟悉 Python、机器学习、分布式系统；有推荐系统经验优先……"></textarea>
+        <div class="actions"><button type="button" class="primary" id="jd-run">提取关键词</button><span class="hint">只在本机统计词频</span></div>
+        <div class="result" id="jd-result" hidden></div>
+        <div class="feedback" id="jd-feedback" hidden><span>结果有用吗？</span><button type="button" data-vote="useful">有用</button><button type="button" data-vote="not_useful">没用</button></div>
+      </section>
+
+      <section class="panel" id="panel-resume" data-panel="resume">
+        <div class="panel-head">
+          <h2>简历诊断</h2>
+          <p class="boundary">规则清单，非 LLM：只核对格式要素，通过不等于内容质量高，也不做语义评价。</p>
+        </div>
+        <label class="label" for="resume-input">粘贴简历文本</label>
+        <textarea id="resume-input" rows="9" placeholder="粘贴简历正文，包含联系方式、项目经历与成果数字……"></textarea>
+        <div class="actions"><button type="button" class="primary" id="resume-run">开始诊断</button><span class="hint">检查联系方式 / 量化 / 动词 / 长度 / STAR</span></div>
+        <div class="result" id="resume-result" hidden></div>
+        <div class="feedback" id="resume-feedback" hidden><span>结果有用吗？</span><button type="button" data-vote="useful">有用</button><button type="button" data-vote="not_useful">没用</button></div>
+      </section>
+
+      <section class="panel" id="panel-star" data-panel="star">
+        <div class="panel-head">
+          <h2>STAR 话术生成</h2>
+          <p class="boundary">模板拼接，非 LLM：把你写的四段原文套进固定句式，不润色、不补事实。</p>
+        </div>
+        <div class="grid2">
+          <div><label class="label" for="star-s">S · 情境</label><textarea id="star-s" rows="3" placeholder="当时的项目背景与难点"></textarea></div>
+          <div><label class="label" for="star-t">T · 任务</label><textarea id="star-t" rows="3" placeholder="你负责的具体目标"></textarea></div>
+          <div><label class="label" for="star-a">A · 行动</label><textarea id="star-a" rows="3" placeholder="你采取的关键动作"></textarea></div>
+          <div><label class="label" for="star-r">R · 结果</label><textarea id="star-r" rows="3" placeholder="可量化的最终结果"></textarea></div>
+        </div>
+        <div class="actions"><button type="button" class="primary" id="star-run">组装叙述</button><span class="hint">原文怎么写，叙述就怎么来</span></div>
+        <div class="result" id="star-result" hidden></div>
+        <div class="feedback" id="star-feedback" hidden><span>结果有用吗？</span><button type="button" data-vote="useful">有用</button><button type="button" data-vote="not_useful">没用</button></div>
+      </section>
+
+      <section class="panel" id="panel-quiz" data-panel="quiz">
+        <div class="panel-head">
+          <h2>模拟面试题</h2>
+          <p class="boundary">本地固定题库随机抽题，非 AI 出题：题目不代表真实面试，自评只是勾选统计。</p>
+        </div>
+        <label class="label" for="quiz-role">岗位类型</label>
+        <select id="quiz-role">
+          <option value="backend">后端</option>
+          <option value="algorithm">算法</option>
+          <option value="product">产品</option>
+          <option value="data">数据</option>
+        </select>
+        <div class="actions"><button type="button" class="primary" id="quiz-run">随机抽 5 题</button><button type="button" id="quiz-eval">生成自评</button></div>
+        <div class="result" id="quiz-result" hidden></div>
+        <div class="feedback" id="quiz-feedback" hidden><span>结果有用吗？</span><button type="button" data-vote="useful">有用</button><button type="button" data-vote="not_useful">没用</button></div>
+      </section>
+
+      <section class="panel" id="panel-offer" data-panel="offer">
+        <div class="panel-head">
+          <h2>Offer 对比</h2>
+          <p class="boundary">固定口径算税前年现金和四年现金，不折算股票流动性，不计税与期权行权成本。填写什么算什么。</p>
+        </div>
+        <div class="grid2">
+          <div><label class="label" for="offer-a">方案 A</label><textarea id="offer-a" rows="7" placeholder="月薪 20000
+年终 3
+签字费 10000
+股票四年 40000"></textarea></div>
+          <div><label class="label" for="offer-b">方案 B</label><textarea id="offer-b" rows="7" placeholder="月薪 18000
+年终 4
+签字费 0
+股票四年 80000"></textarea></div>
+        </div>
+        <div class="actions"><button type="button" class="primary" id="offer-run">对比</button><span class="hint">支持 月薪 / 年终月数 / 签字费 / 股票四年 / 月薪倍数</span></div>
+        <div class="result" id="offer-result" hidden></div>
+        <div class="feedback" id="offer-feedback" hidden><span>结果有用吗？</span><button type="button" data-vote="useful">有用</button><button type="button" data-vote="not_useful">没用</button></div>
+      </section>
+    </main>
+
+    <footer>本地规则工具，不上传输入文本。统计事件仅发送元数据；后端未接入时静默暂存本机。</footer>
+  </div>
+  <script src="./track.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

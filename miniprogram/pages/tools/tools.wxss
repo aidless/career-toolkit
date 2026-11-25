@@ -1,0 +1,4 @@
+.card.tool { padding-top: 14px; padding-bottom: 14px; }
+.tag { background: var(--primary-soft); color: var(--primary); border-radius: 6px; font-size: 11px; padding: 3px 7px; }
+.title { margin-bottom: 0; flex: 1; }
+.arrow { color: var(--ink-soft); font-size: 22px; line-height: 1; }

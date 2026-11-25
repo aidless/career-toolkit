@@ -1,0 +1,106 @@
+<view class="card">
+  <view class="h2">{{title}}</view>
+  <view class="tiny">{{desc}}</view>
+</view>
+
+<!-- JD 关键词提取 -->
+<block wx:if="{{id === 'jd'}}">
+  <view class="card">
+    <textarea class="input" style="height:180px;" maxlength="-1" placeholder="粘贴岗位描述（JD）文本" value="{{text}}" bindinput="onText" />
+    <view class="err" wx:if="{{err}}">{{err}}</view>
+    <button class="btn" style="margin-top:10px;" disabled="{{busy}}" bindtap="run">{{busy ? '处理中…' : '提取关键词'}}</button>
+  </view>
+</block>
+
+<!-- 简历诊断 -->
+<block wx:if="{{id === 'resume'}}">
+  <view class="card">
+    <textarea class="input" style="height:220px;" maxlength="-1" placeholder="粘贴简历纯文本" value="{{text}}" bindinput="onText" />
+    <view class="err" wx:if="{{err}}">{{err}}</view>
+    <button class="btn" style="margin-top:10px;" disabled="{{busy}}" bindtap="run">{{busy ? '诊断中…' : '开始诊断'}}</button>
+  </view>
+</block>
+
+<!-- STAR 话术 -->
+<block wx:if="{{id === 'star'}}">
+  <view class="card">
+    <view class="field">
+      <view class="tiny">S · 情境 / 背景</view>
+      <textarea class="input" style="height:64px;" maxlength="200" placeholder="当时项目背景是什么" value="{{s}}" bindinput="onS" />
+    </view>
+    <view class="field">
+      <view class="tiny">T · 任务 / 目标</view>
+      <textarea class="input" style="height:64px;" maxlength="200" placeholder="需要完成什么" value="{{t}}" bindinput="onT" />
+    </view>
+    <view class="field">
+      <view class="tiny">A · 行动 / 方案</view>
+      <textarea class="input" style="height:64px;" maxlength="300" placeholder="你具体做了什么" value="{{a}}" bindinput="onA" />
+    </view>
+    <view class="field">
+      <view class="tiny">R · 结果 / 效果</view>
+      <textarea class="input" style="height:64px;" maxlength="200" placeholder="结果与数字" value="{{r}}" bindinput="onR" />
+    </view>
+    <view class="err" wx:if="{{err}}">{{err}}</view>
+    <button class="btn" style="margin-top:10px;" disabled="{{busy}}" bindtap="run">{{busy ? '组装中…' : '组装话术'}}</button>
+  </view>
+</block>
+
+<!-- 模拟面试题 -->
+<block wx:if="{{id === 'quiz'}}">
+  <view class="card">
+    <picker mode="selector" range="{{roleLabels}}" bindchange="onRole">
+      <view class="input">{{roleLabel}}（点此切换方向）</view>
+    </picker>
+    <button class="btn" style="margin-top:10px;" disabled="{{busy}}" bindtap="run">{{busy ? '抽题中…' : '随机抽 5 题'}}</button>
+  </view>
+</block>
+
+<!-- 结果（内嵌，同时可进结果页查看/复制） -->
+<block wx:if="{{result}}">
+  <view class="card">
+    <view class="row">
+      <view class="h2" style="flex:1;">结果</view>
+      <view class="tiny">{{source}} · {{elapsedMs}}ms</view>
+    </view>
+
+    <block wx:if="{{result.tool === 'jd'}}">
+      <view wx:if="{{result.keywords.length === 0}}" class="tiny">未命中内置词表的关键词；可检查输入，或补充行业词后重试。</view>
+      <view wx:else>
+        <view class="chips">
+          <view class="chip on" wx:for="{{result.keywords}}" wx:for-item="kw" wx:key="index">{{kw[0]}}<text class="count"> ×{{kw[1]}}</text></view>
+        </view>
+        <view class="tiny">扫描 {{result.chars}} 字符 · 命中 {{result.keywords.length}} 个关键词 · 规则提取，非 LLM</view>
+      </view>
+    </block>
+
+    <block wx:if="{{result.tool === 'resume'}}">
+      <view class="tiny" style="margin-bottom:6px;">{{result.score}} / 100</view>
+      <view class="check" wx:for="{{result.checks}}" wx:key="name">
+        <view class="badge {{item.pass ? 'pass' : 'warn'}}">{{item.pass ? 'PASS' : 'WARN'}}</view>
+        <view class="tiny">{{item.name}}：{{item.why}}</view>
+      </view>
+      <view class="tiny">5 项规则清单 · 通过项 ×20 分 · 不是语义评价</view>
+    </block>
+
+    <block wx:if="{{result.tool === 'star'}}">
+      <view wx:if="{{result.missing}}" class="tiny">还有 {{result.missing}} 段未填写。</view>
+      <block wx:else>
+        <view class="tiny">{{result.narrative}}</view>
+        <view class="tiny">叙述字数：{{result.chars}} 字 · 模板拼接，非 AI 生成</view>
+      </block>
+    </block>
+
+    <block wx:if="{{result.tool === 'quiz'}}">
+      <view class="tiny" style="margin-bottom:8px;">{{result.roleLabel}} · 模拟面试题</view>
+      <view class="qcard" wx:for="{{result.questions}}" wx:for-item="q" wx:key="index">
+        <view class="qno">{{index + 1}}</view>
+        <view class="tiny">{{q}}</view>
+      </view>
+    </block>
+
+    <view class="row" style="margin-top:12px;">
+      <button class="btn" style="flex:1;" bindtap="copy">复制结果</button>
+      <button class="btn ghost" style="flex:1;" bindtap="openResult">查看结果页</button>
+    </view>
+  </view>
+</block>

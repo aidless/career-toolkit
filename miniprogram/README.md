@@ -4,13 +4,13 @@
 
 ## 页面与目录
 
-- `pages/tools/tools` — tab 页，四个工具入口：JD 关键词提取 / 简历诊断 / STAR 话术 / 模拟面试题。
+- `pages/tools/tools` — tab 页，五个工具入口：JD 关键词提取 / 简历诊断 / STAR 话术 / 模拟面试题 / Offer 对比。
 - `pages/guide/guide` — tab 页，各工具的用法与局限说明。
 - `pages/me/me` — tab 页，关于、诚实边界声明（规则实现，非 LLM）、数据说明（只采匿名元数据，不上传输入文本）。
 - `pages/tool/tool?id=xxx` — 通用工具页，按 id 渲染表单，调用 `utils/api.js` 的 `runTool(id, payload)`。
 - `pages/result/result` — 结果页，展示结果并提供“复制全部”按钮；结果也可在工具页内嵌查看。
 
-`utils/localRules.js` 从 PWA 算法对齐：英文停用词 + 中文术语表 + 重复二字词回退的 JD 词频；5 项简历检查清单（通过项 ×20 分）；STAR 四段拼接模板；4 个方向各 8 道的本地题库随机抽 5 题。
+`utils/localRules.js` 从 PWA 算法对齐：英文停用词 + 中文术语表 + 重复二字词回退的 JD 词频；5 项简历检查清单（通过项 ×20 分）；STAR 四段拼接模板；4 个方向各 8 道的本地题库随机抽 5 题；Offer 对比按同一固定口径算税前年现金与四年合计。
 
 `utils/api.js`：`runTool(id, payload)` 先 `wx.request` 到 `API_BASE`（默认 `https://wanxiangapp.xyz/career/api`，线上路径实测 200），请求只带匿名元数据；响应异常/超时/失败时回退到本地规则。更换后端地址可改常量或用 `wx.setStorageSync('career_api_base', '...')` 覆盖。
 
@@ -19,7 +19,7 @@
 1. **注册个人主体小程序**（卡在用户身份）：在微信公众平台注册个人主体账号，得到真实 AppID；这一步只能由账号本人完成。
 2. **备案**（卡在用户身份）：按平台流程完成主体与域名备案；需要本人身份信息与域名所有权。
 3. **替换 AppID 与配置域名白名单**：把 `project.config.json` 的 `appid: "touristappid"` 换成真实 AppID；`utils/api.js` 的 `API_BASE` 已设为 `https://wanxiangapp.xyz/career/api`，在小程序后台把 `https://wanxiangapp.xyz` 加入 request 合法域名。
-4. **真机调试**（卡在用户身份设备）：用微信开发者工具打开 `career-toolkit/miniprogram`，真机预览四个工具与结果复制，检查域名与安全配置。
+4. **真机调试**（卡在用户身份设备）：用微信开发者工具打开 `career-toolkit/miniprogram`，真机预览五个工具与结果复制，检查域名与安全配置。
 5. **提审发布**（卡在用户身份）：在微信公众平台提交代码审核，类目选工具 / 教育，填写功能说明后发布。
 
 第 1、2、4、5 步依赖用户本人身份或设备，本仓库已完成第 3 步的 API 域名替换；AppID 仍为占位，需要用户在微信公众平台取得后填入。

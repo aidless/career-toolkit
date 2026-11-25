@@ -149,6 +149,62 @@ function pickQuestions(role, count) {
 }
 
 // ---------- 统一入口：按 id 分派到本地规则 ----------
+function compareOffers(textA, textB) {
+  function parse(text) {
+    var out = { monthly: 0, months: 12, signing: 0, equity4y: 0, multiplier: 1, unknown: [] };
+    var keys = [
+      ['signing', ['签字费', '签约金', 'signing']],
+      ['equity4y', ['股票四年', '期权四年', '股票', '期权', 'equity']],
+      ['multiplier', ['月薪倍数', '薪资倍数', '倍数', 'multiplier']],
+      ['months', ['年终月数', '年终', '月数', 'months']],
+      ['monthly', ['月基', '月薪', 'base', 'monthly']]
+    ];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/^\s*([^:：\d-]+?)\s*[:：]?\s*(-?[0-9]+(?:\.[0-9]+)?)\s*$/);
+      if (!m) { if (line.trim()) out.unknown.push(line.trim()); return; }
+      var label = m[1].trim(), value = parseFloat(m[2]), hit = false;
+      keys.some(function (pair) {
+        return pair[1].some(function (k) {
+          if (label.indexOf(k) !== -1) { out[pair[0]] = value; hit = true; return true; }
+          return false;
+        });
+      });
+      if (!hit) out.unknown.push(line.trim());
+    });
+    return out;
+  }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  var a = parse(textA), b = parse(textB);
+  var bad = [];
+  [['A', a], ['B', b]].forEach(function (pair) {
+    var o = pair[1], name = pair[0];
+    if (!(o.monthly > 0) || o.monthly > 1e7) bad.push(name + ' 月薪需在 0 到 10000000 之间');
+    if (!(o.months >= 0) || o.months > 24) bad.push(name + ' 年终月数需在 0 到 24 之间');
+    if (o.signing < 0 || o.signing > 1e8) bad.push(name + ' 签字费数值越界');
+    if (o.equity4y < 0 || o.equity4y > 1e9) bad.push(name + ' 股票四年数值越界');
+    if (!(o.multiplier > 0) || o.multiplier > 10) bad.push(name + ' 月薪倍数需在 0 到 10 之间');
+  });
+  if (bad.length) return { tool: 'offer', ok: false, errors: bad };
+  function calc(o) {
+    var monthly = o.monthly * o.multiplier;
+    return {
+      effectiveMonthly: round2(monthly),
+      annualCash: round2(monthly * (12 + o.months) + o.signing),
+      cash4y: round2(monthly * (12 + o.months) * 4 + o.signing * 4),
+      total4y: round2(monthly * (12 + o.months) * 4 + o.signing * 4 + o.equity4y)
+    };
+  }
+  var ca = calc(a), cb = calc(b);
+  return {
+    tool: 'offer', ok: true,
+    a: Object.assign({}, a, ca), b: Object.assign({}, b, cb),
+    annualDiff: round2(ca.annualCash - cb.annualCash),
+    total4yDiff: round2(ca.total4y - cb.total4y),
+    annualWinner: ca.annualCash === cb.annualCash ? 'tie' : ca.annualCash > cb.annualCash ? 'A' : 'B',
+    total4yWinner: ca.total4y === cb.total4y ? 'tie' : ca.total4y > cb.total4y ? 'A' : 'B'
+  };
+}
+
 function run(id, payload) {
   payload = payload || {};
   var text = String(payload.text || '');
@@ -174,6 +230,7 @@ function run(id, payload) {
     var role = BANK[payload.role] ? payload.role : 'backend';
     return { tool: 'quiz', role: role, roleLabel: ROLE_LABELS[role], questions: pickQuestions(role, payload.count) };
   }
+  if (id === 'offer') return compareOffers(payload.textA, payload.textB);
   return { tool: id, error: 'unknown tool: ' + id };
 }
 
@@ -200,6 +257,14 @@ function toPlainText(result) {
       result.questions.map(function (q, i) { return (i + 1) + '. ' + q; }).join('\n') +
       '\n本地固定题库随机抽取';
   }
+  if (result.tool === 'offer') {
+    if (!result.ok) return '无法对比。' + result.errors.join('；');
+    return '税前口径 Offer 对比\n项目            A            B\n折算月薪      ' + result.a.effectiveMonthly + '      ' + result.b.effectiveMonthly +
+      '\n年现金      ' + result.a.annualCash + '      ' + result.b.annualCash +
+      '\n四年现金    ' + result.a.cash4y + '      ' + result.b.cash4y +
+      '\n四年含股票  ' + result.a.total4y + '      ' + result.b.total4y +
+      '\n年现金较高 ' + result.annualWinner + '，四年合计较高 ' + result.total4yWinner + '。不含税、不折股票流动性。';
+  }
   return '暂不支持该结果类型。';
 }
 
@@ -209,6 +274,7 @@ module.exports = {
   diagnose: diagnose,
   assembleStar: assembleStar,
   pickQuestions: pickQuestions,
+  compareOffers: compareOffers,
   toPlainText: toPlainText,
   ROLE_KEYS: ROLE_KEYS,
   ROLE_LABELS: ROLE_LABELS

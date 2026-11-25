@@ -2,7 +2,7 @@
 
 ## V2EX 发帖正文
 
-标题 我把四个求职小工具做成了纯本地网页，不收输入文本
+标题 我把五个求职小工具做成了纯本地网页，不收输入文本
 
 正文
 
@@ -10,7 +10,7 @@
 
 这些动作我都做成了固定规则工具，放在 https://wanxiangapp.xyz/career/
 
-页面里有四个工具。岗位关键词按内置词表和词频统计，中文分词只用有限词表和重复二字词回退。简历诊断查五项格式要素，通过项乘二十分，满五项是五分，这套分数只说明格式齐不齐。STAR 工具把你写的四段原文套进固定句式。模拟面试从四个方向各八道题里随机抽五题。
+页面里有五个工具。岗位关键词按内置词表和词频统计，中文分词只用有限词表和重复二字词回退。简历诊断查五项格式要素，通过项乘二十分，满五项是五分，这套分数只说明格式齐不齐。STAR 工具把你写的四段原文套进固定句式。模拟面试从四个方向各八道题里随机抽五题。Offer 对比把两份月薪、年终月数、签字费和四年股票按同一税前口径折成年现金与四年合计。
 
 输入文本留在浏览器里。埋点只发工具名、是否成功、耗时分档和时间戳，没有原文。后端没接上时事件先放本机队列。公开看板在 https://wanxiangapp.xyz/career/stats.html
 
@@ -20,7 +20,7 @@
 
 ## 小红书短文
 
-标题 求职准备卡住时，我把四个动作做成了小工具
+标题 求职准备卡住时，我把五个动作做成了小工具
 
 正文
 
@@ -36,8 +36,8 @@
 
 ## 微信朋友圈短文案
 
-四个求职小工具上线了。词频、简历清单、STAR 拼接、模拟抽题，浏览器里算完，不上传输入文本。地址和边界都写在 https://wanxiangapp.xyz/career/ 。如果你最近在准备面试，拿一段真实 JD 试试，缺词告诉我。
+五个求职小工具上线了。词频、简历清单、STAR 拼接、模拟抽题、Offer 对比，浏览器里算完，不上传输入文本。地址和边界都写在 https://wanxiangapp.xyz/career/ 。如果你最近在准备面试，拿一段真实 JD 试试，缺词告诉我。
 
 ## X 英文短帖
 
-Four local job-search tools are live. JD keyword frequency, resume checklist, STAR assembly and mock interview questions. Input stays in the browser; analytics sends metadata only. Try it at https://wanxiangapp.xyz/career/
+Five local job-search tools are live. JD keyword frequency, resume checklist, STAR assembly and mock interview questions and offer comparison. Input stays in the browser; analytics sends metadata only. Try it at https://wanxiangapp.xyz/career/

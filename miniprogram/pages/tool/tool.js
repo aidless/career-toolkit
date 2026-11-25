@@ -5,7 +5,7 @@ const toolMeta = require('../../utils/tools')
 Page({
   data: {
     id: '', title: '', desc: '',
-    text: '', s: '', t: '', a: '', r: '',
+    text: '', textA: '', textB: '', s: '', t: '', a: '', r: '',
     role: 'backend', roleLabel: '后端开发', roles: [], roleLabels: [],
     busy: false, err: '', result: null, plain: '', source: '', elapsedMs: 0
   },
@@ -19,6 +19,8 @@ Page({
     wx.setNavigationBarTitle({ title: meta.name })
   },
   onText(e) { this.setData({ text: e.detail.value }) },
+  onTextA(e) { this.setData({ textA: e.detail.value }) },
+  onTextB(e) { this.setData({ textB: e.detail.value }) },
   onS(e) { this.setData({ s: e.detail.value }) },
   onT(e) { this.setData({ t: e.detail.value }) },
   onA(e) { this.setData({ a: e.detail.value }) },
@@ -32,8 +34,11 @@ Page({
     if ((d.id === 'jd' || d.id === 'resume') && !d.text.trim()) {
       this.setData({ err: '请先粘贴文本。', result: null }); return
     }
+    if (d.id === 'offer' && (!d.textA.trim() || !d.textB.trim())) {
+      this.setData({ err: '请填写两个方案。', result: null }); return
+    }
     this.setData({ busy: true, err: '', result: null, plain: '' })
-    api.runTool(d.id, { text: d.text, s: d.s, t: d.t, a: d.a, r: d.r, role: d.role })
+    api.runTool(d.id, { text: d.text, textA: d.textA, textB: d.textB, s: d.s, t: d.t, a: d.a, r: d.r, role: d.role })
       .then(out => {
         getApp().globalData.lastResult = out.result
         this.setData({

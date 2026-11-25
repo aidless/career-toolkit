@@ -44,7 +44,7 @@ function remoteRun(id, payload) {
   });
 }
 
-// 本地兜底：永远可用，保证未接后端也能完整演示四个工具；Offer 对比在 PWA 中提供。
+// 本地兜底：永远可用，保证未接后端也能完整演示五个工具。
 function localRun(id, payload) {
   return { result: localRules.run(id, payload), source: 'local' };
 }

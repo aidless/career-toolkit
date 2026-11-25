@@ -55,6 +55,22 @@
   </view>
 </block>
 
+<!-- Offer 对比 -->
+<block wx:if="{{id === 'offer'}}">
+  <view class="card">
+    <view class="field">
+      <view class="tiny">方案 A（每行一项，如 月薪 20000）</view>
+      <textarea class="input" style="height:90px;" maxlength="500" placeholder="月薪 20000\n年终 3\n签字费 10000\n股票四年 40000" value="{{textA}}" bindinput="onTextA" />
+    </view>
+    <view class="field">
+      <view class="tiny">方案 B</view>
+      <textarea class="input" style="height:90px;" maxlength="500" placeholder="月薪 18000\n年终 4" value="{{textB}}" bindinput="onTextB" />
+    </view>
+    <view class="err" wx:if="{{err}}">{{err}}</view>
+    <button class="btn" style="margin-top:10px;" disabled="{{busy}}" bindtap="run">{{busy ? '对比中…' : '对比 Offer'}}</button>
+  </view>
+</block>
+
 <!-- 结果（内嵌，同时可进结果页查看/复制） -->
 <block wx:if="{{result}}">
   <view class="card">
@@ -87,6 +103,15 @@
       <block wx:else>
         <view class="tiny">{{result.narrative}}</view>
         <view class="tiny">叙述字数：{{result.chars}} 字 · 模板拼接，非 AI 生成</view>
+      </block>
+    </block>
+
+    <block wx:if="{{result.tool === 'offer'}}">
+      <view wx:if="{{!result.ok}}" class="tiny">{{result.errors}}</view>
+      <block wx:else>
+        <view class="tiny">年现金 A {{result.a.annualCash}} · B {{result.b.annualCash}} · 较高 {{result.annualWinner}}</view>
+        <view class="tiny">四年含股票 A {{result.a.total4y}} · B {{result.b.total4y}} · 较高 {{result.total4yWinner}}</view>
+        <view class="tiny">税前口径，不折股票流动性，不计税与期权行权成本</view>
       </block>
     </block>
 

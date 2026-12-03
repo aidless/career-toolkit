@@ -21,6 +21,10 @@ table{width:100%;border-collapse:collapse;margin-top:8px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
 .bar{display:inline-block;height:9px;background:var(--amber);border-radius:5px;vertical-align:middle}
 .error{color:var(--warn);font-size:13px}
+.chart{margin-top:10px;background:#0d1218;border:1px solid var(--line);border-radius:10px;padding:14px 12px 8px}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 </style>
 </head>
 <body>
@@ -39,9 +43,12 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-s
     </div>
     <h2>工具调用</h2>
     <table><thead><tr><th>工具</th><th>调用</th><th>成功</th><th>成功率</th></tr></thead><tbody id="tools"></tbody></table>
-    <h2>近 7 日元数据事件</h2>
+    <h2>近 7 日趋势</h2>
+    <div class="chart" id="chart"><p class="hint">正在绘制…</p></div>
+    <div class="legend"><span><i style="background:var(--amber)"></i>工具调用</span><span><i style="background:var(--green)"></i>反馈</span><span><i style="background:#4a5568"></i>页面浏览</span><span>空柱即当天没有事件</span></div>
+    <h2>逐日明细</h2>
     <table><thead><tr><th>日期</th><th>页面</th><th>调用</th><th>反馈</th></tr></thead><tbody id="daily"></tbody></table>
-    <p class="meta">口径提示。会话数来自匿名会话标识，不等于真实用户数。数据只包含工具名、成败、耗时分档与时间戳，不含输入文本。看板只显示服务端已落盘的事件。</p>
+    <p class="meta">口径提示。会话数来自匿名会话标识，不等于真实用户数；目前这些事件里有我自己联调时留下的探针。数据只包含工具名、成败、耗时分档与时间戳，不含输入文本。看板只显示服务端已落盘的事件。</p>
   </main>
 </div>
 <script>
@@ -63,10 +70,67 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-s
         '<td>' + (t.success_rate * 100).toFixed(0) + '% <span class="bar" style="width:' +
         Math.round(t.success_rate * 60) + 'px"></span></td></tr>';
     }).join('') : '<tr><td colspan="4">暂无工具事件</td></tr>';
+    $('chart').innerHTML = buildChart(d.daily);
     $('daily').innerHTML = d.daily.map(function (x) {
       return '<tr>' + cell(x.date) + cell(x.page_view) + cell(x.tool_use) + cell(x.feedback) + '</tr>';
     }).join('');
   }
+  // 7 日堆叠柱状图。全零时不留白，直接写明「这 7 天没有事件」——
+  // 一张空图也要能读出「零」，不能看起来像加载失败。
+  function buildChart(daily) {
+    var W = 700, H = 220, PAD_L = 44, PAD_B = 28, PAD_T = 16;
+    var innerW = W - PAD_L - 12, innerH = H - PAD_T - PAD_B;
+    var n = daily.length;
+    var slot = innerW / n;
+    var barW = Math.min(46, slot * 0.55);
+    var series = [
+      { key: 'page_view', color: '#4a5568' },
+      { key: 'tool_use', color: 'var(--amber)' },
+      { key: 'feedback', color: 'var(--green)' }
+    ];
+    var totals = daily.map(function (x) { return x.page_view + x.tool_use + x.feedback; });
+    var max = Math.max.apply(null, totals.concat([1]));
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="近 7 日事件堆叠柱状图">';
+    // 基线
+    svg += '<line x1="' + PAD_L + '" y1="' + (PAD_T + innerH) + '" x2="' + (W - 12) +
+           '" y2="' + (PAD_T + innerH) + '" stroke="' + '#232b36' + '" stroke-width="1"/>';
+    // 纵轴两档刻度
+    [0, max].forEach(function (v, i) {
+      var y = PAD_T + innerH - (v / max) * innerH;
+      svg += '<text x="' + (PAD_L - 8) + '" y="' + (y + 4) + '" text-anchor="end" ' +
+             'font-size="10" fill="#8b97a6">' + v + '</text>';
+      if (i) svg += '<line x1="' + PAD_L + '" y1="' + y + '" x2="' + (W - 12) + '" y2="' + y +
+                    '" stroke="#232b36" stroke-dasharray="2 4" stroke-width="1"/>';
+    });
+    daily.forEach(function (day, i) {
+      var cx = PAD_L + slot * i + slot / 2;
+      var x = cx - barW / 2;
+      var acc = 0;
+      series.forEach(function (sr) {
+        var v = day[sr.key];
+        if (!v) return;
+        var hPx = (v / max) * innerH;
+        var y = PAD_T + innerH - acc - hPx;
+        svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) +
+               '" height="' + hPx.toFixed(1) + '" fill="' + sr.color + '" rx="2"/>';
+        acc += hPx;
+      });
+      if (totals[i] === 0) {
+        // 零值也给一个 2px 的浅色底，读起来是「这天确实空」而不是「没画」
+        svg += '<rect x="' + x.toFixed(1) + '" y="' + (PAD_T + innerH - 2) + '" width="' + barW.toFixed(1) +
+               '" height="2" fill="#2a323d" rx="1"/>';
+      } else {
+        svg += '<text x="' + cx.toFixed(1) + '" y="' + (PAD_T + innerH - acc - 6).toFixed(1) +
+               '" text-anchor="middle" font-size="11" fill="#e7ebf0">' + totals[i] + '</text>';
+      }
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" ' +
+             'fill="#8b97a6">' + String(day.date).slice(5) + '</text>';
+    });
+    svg += '</svg>';
+    var allZero = totals.every(function (t) { return t === 0; });
+    return (allZero ? '<p class="hint" style="color:var(--warn)">这 7 天没有收到任何事件。柱子为空是真实状态，不是加载失败。</p>' : '') + svg;
+  }
+
   function load() {
     fetch('api/stats', { headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

@@ -6,6 +6,12 @@
   <meta name="theme-color" content="#0b0e12">
   <meta name="description" content="五个纯本地规则工具：JD 关键词提取、简历诊断、STAR 话术组装、模拟面试题、Offer 对比。不调用 LLM。">
   <title>AI 求职工具箱 · 本地规则版</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI 求职工具箱 · 五个本地规则工具">
+  <meta property="og:description" content="JD 词频、简历清单、STAR 拼接、模拟面试、Offer 对比，全部在浏览器里算，输入文本不上传。">
+  <meta property="og:url" content="https://wanxiangapp.xyz/career/">
+  <meta property="og:image" content="https://wanxiangapp.xyz/career/docs/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -36,7 +42,7 @@
         <textarea id="jd-input" rows="9" placeholder="例如：熟悉 Python、机器学习、分布式系统；有推荐系统经验优先……"></textarea>
         <div class="actions"><button type="button" class="primary" id="jd-run">提取关键词</button><span class="hint">只在本机统计词频</span></div>
         <div class="result" id="jd-result" hidden></div>
-        <div class="feedback" id="jd-feedback" hidden><span>结果有用吗？</span><button type="button" data-vote="useful">有用</button><button type="button" data-vote="not_useful">没用</button></div>
+        <div class="feedback" id="jd-feedback" hidden><span>结果有用吗？</span><button type="button" data-vote="useful">有用</button><button type="button" data-vote="not_useful">没用</button><button type="button" data-vote="missing_terms" title="只记录一个计数，不记录你输入的文本">词表没覆盖</button></div>
       </section>
 
       <section class="panel" id="panel-resume" data-panel="resume">
@@ -105,7 +111,7 @@
       </section>
     </main>
 
-    <footer>本地规则工具，不上传输入文本。统计事件仅发送元数据；后端未接入时静默暂存本机。</footer>
+    <footer>本地规则工具，不上传输入文本。统计事件仅发送元数据；后端未接入时静默暂存本机。<br>词表按公开岗位描述整理，没覆盖的行业词可以点「词表没覆盖」，只记一个计数。</footer>
   </div>
   <script src="./track.js" defer></script>
   <script src="./app.js" defer></script>

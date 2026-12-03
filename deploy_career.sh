@@ -37,6 +37,7 @@ set -e
 mkdir -p $REMOTE_WEB $REMOTE_SRV/data
 tar xzf /tmp/career-web.tgz -C $REMOTE_WEB
 tar xzf /tmp/career-server.tgz -C $REMOTE_SRV
+chmod -R a+rX $REMOTE_WEB
 chmod 644 $REMOTE_SRV/app.py $REMOTE_SRV/schema.sql
 chown -R www-data:www-data $REMOTE_SRV/data
 cat > /etc/systemd/system/career-api.service <<'UNIT'
@@ -123,6 +124,7 @@ check() {
   [ "$code" = "200" ] || return 1
 }
 check /career/
+check /career/stats.html
 check /career/api/healthz
 
 echo "== 5. 回归确认：既有路由未受影响"
